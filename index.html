@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Aahana</title>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@1,400;1,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --indigo: #1a1a2e;
+            --deep-blue: #0f3460;
+            --pink: #ff75a0;
+            --white: #f0f0f0;
+        }
+
+        body {
+            font-family: 'Libre Baskerville', serif;
+            background: linear-gradient(to bottom, #050505, #1a1a2e, #16213e);
+            color: var(--white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        /* Pixel Star Background */
+        #star-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.8;
+            box-shadow: 0 0 5px white;
+        }
+
+        /* Instruction Hint */
+        #instruction {
+            position: fixed;
+            top: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 0.85em;
+            border: 1px solid rgba(255,255,255,0.2);
+            z-index: 1000;
+            transition: opacity 0.5s;
+        }
+
+        /* Letter Styling */
+        #letter-container {
+            background: #fffcf5;
+            padding: 30px;
+            border-radius: 4px;
+            box-shadow: 20px 20px 0px rgba(0,0,0,0.5);
+            max-width: 420px;
+            width: 85%;
+            cursor: pointer;
+            z-index: 100;
+            color: #333;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #letter-container:hover { transform: scale(1.02); }
+
+        .envelope-seal { font-size: 3em; }
+
+        .letter-text {
+            color: #d63384; 
+            font-style: italic;
+            font-weight: 700;
+            display: none;
+        }
+        body.revealed .letter-text { display: block; }
+        body.revealed .envelope-seal { display: none; }
+
+        /* MD Vinyl Style Player */
+        #music-card {
+            margin-top: 20px;
+            background: #111;
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .vinyl-disc {
+            width: 60px;
+            height: 60px;
+            background: repeating-radial-gradient(#222, #111 10%);
+            border-radius: 50%;
+            border: 2px solid #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: rotate 4s linear infinite;
+        }
+        .vinyl-center { width: 15px; height: 15px; background: var(--pink); border-radius: 50%; }
+        
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Flower Mechanics */
+        .flower-group {
+            position: absolute;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform-origin: bottom center;
+            animation: sway 4s ease-in-out infinite alternate;
+            z-index: 5;
+        }
+        .stem {
+            width: 2px;
+            background: #2d4a32;
+            height: 0;
+            transition: height 2s ease-out;
+        }
+        .lily {
+            width: 35px;
+            height: 35px;
+            background: white;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            box-shadow: 0 0 15px rgba(255,255,255,0.8);
+            margin-bottom: -5px;
+        }
+
+        /* Buttons & Final Reveal */
+        #buttons-container {
+            margin-top: 30px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 101;
+            transition: 1s;
+        }
+        body.buttons-visible #buttons-container { opacity: 1; pointer-events: auto; }
+
+        .btn {
+            padding: 12px 30px;
+            font-family: 'Libre Baskerville', serif;
+            border: none;
+            cursor: pointer;
+            border-radius: 30px;
+            margin: 10px;
+            font-weight: bold;
+        }
+        #yay-button { background: var(--pink); color: white; box-shadow: 0 0 20px var(--pink); }
+        #nah-button { background: transparent; border: 1px solid white; color: white; }
+
+        #final-message {
+            position: fixed;
+            font-size: 2.5em;
+            color: var(--pink);
+            font-style: italic;
+            display: none;
+            z-index: 200;
+            text-shadow: 0 0 20px rgba(255,117,160,0.5);
+        }
+        body.final-revealed #final-message { display: block; animation: fadeIn 2s; }
+
+        @keyframes sway { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body onclick="growLily(event)">
+
+    <div id="star-container"></div>
+    <div id="instruction">Click the letter to open...</div>
+
+    <div id="letter-container" onclick="openLetter(event)">
+        <span class="envelope-seal">✉️</span>
+        <div class="letter-text">
+            <p>"i was gonna write something poetic, but let's just say i stop my music to talk to you and that's a big thing. we cool as toliver and kali uchis btw."</p>
+            
+            <div id="music-card">
+                <div class="vinyl-disc"><div class="vinyl-center"></div></div>
+                <div style="text-align: left; font-family: sans-serif; font-size: 0.8em; color: white;">
+                    <div style="font-weight: bold; color: var(--pink);">4 STEP IN THE VILLA</div>
+                    <div style="opacity: 0.7;">Don Toliver & Kali Uchis</div>
+                </div>
+            </div>
+            <a href="https://open.spotify.com/track/2S9R03126J8p2C9f8f2z0u" target="_blank" style="display:block; margin-top:10px; color:#1DB954; font-size:0.7em; text-decoration:none;">Open in Spotify ↗</a>
+        </div>
+    </div>
+
+    <div id="buttons-container">
+        <button id="yay-button" class="btn" onclick="celebrate(event)">Yay!</button>
+        <button id="nah-button" class="btn">Nah</button>
+    </div>
+
+    <div id="final-message">Aahana, will you be my valentine?</div>
+
+    <script>
+        let clicks = 0;
+        const requiredClicks = 7;
+
+        // Generate Stars
+        const starContainer = document.getElementById('star-container');
+        for (let i = 0; i < 150; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 3;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 2 + 's';
+            starContainer.appendChild(star);
+        }
+
+        function openLetter(e) {
+            e.stopPropagation();
+            if(!document.body.classList.contains('revealed')) {
+                document.body.classList.add('revealed');
+                document.getElementById('instruction').innerText = "Now, tap the night sky to grow her a garden...";
+            }
+        }
+
+        function growLily(e) {
+            if (!document.body.classList.contains('revealed')) return;
+            
+            clicks++;
+            const h = 80 + (Math.random() * 140);
+            
+            if (clicks < requiredClicks) {
+                document.getElementById('instruction').innerText = `Growing her garden... (${clicks}/${requiredClicks})`;
+            } else {
+                document.getElementById('instruction').style.opacity = '0';
+                document.body.classList.add('buttons-visible');
+            }
+
+            const group = document.createElement('div');
+            group.className = 'flower-group';
+            group.style.left = (e.pageX / window.innerWidth * 100) + 'vw';
+            
+            const lily = document.createElement('div');
+            lily.className = 'lily';
+            const stem = document.createElement('div');
+            stem.className = 'stem';
+
+            group.appendChild(lily);
+            group.appendChild(stem);
+            document.body.appendChild(group);
+
+            setTimeout(() => { stem.style.height = h + 'px'; }, 50);
+        }
+
+        // Nah Button Logic
+        const nah = document.getElementById('nah-button');
+        const escape = () => {
+            nah.style.position = 'fixed';
+            nah.style.left = Math.random() * (window.innerWidth - 100) + 'px';
+            nah.style.top = Math.random() * (window.innerHeight - 50) + 'px';
+        };
+        nah.addEventListener('mouseover', escape);
+        nah.addEventListener('touchstart', (e) => { e.preventDefault(); escape(); });
+
+        function celebrate(e) {
+            e.stopPropagation();
+            document.getElementById('letter-container').style.display = 'none';
+            document.getElementById('buttons-container').style.display = 'none';
+            document.body.classList.add('final-revealed');
+            for(let i=0; i<30; i++) {
+                setTimeout(() => growLily({ pageX: Math.random() * window.innerWidth }), i * 100);
+            }
+        }
+    </script>
+</body>
+</html>
